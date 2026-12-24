@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Передача на телефон</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 30px; }
+        .card { max-width: 500px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); padding: 30px; text-align: center; }
+        h2 { margin: 0 0 20px; color: #333; }
+        #qr-wrapper { display: none; padding: 12px; background: #fff; border: 1px solid #ddd; border-radius: 8px; margin: 0 auto; }
+        #placeholder { padding: 60px 20px; color: #999; font-size: 15px; border: 1px dashed #ddd; border-radius: 8px; }
+        #label { margin-top: 16px; font-size: 18px; font-weight: bold; color: #2196F3; min-height: 24px; }
+        #progress { margin-top: 6px; font-size: 13px; color: #777; min-height: 16px; }
+        .buttons { margin-top: 20px; display: flex; gap: 10px; justify-content: center; }
+        button { padding: 10px 20px; font-size: 15px; border: none; border-radius: 6px; cursor: pointer; }
+        .btn-start { background: #4CAF50; color: white; }
+        .btn-start:hover { background: #45a049; }
+        .btn-stop { background: #f44336; color: white; }
+        .btn-stop:hover { background: #d32f2f; }
+        .btn-back {
+            display: inline-block;
+            margin-bottom: 16px;
+            color: #2196F3;
+            text-decoration: none;
+            font-size: 15px;
+        }
+        .btn-back:hover { text-decoration: underline; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+
+<div class="card">
+    <a href="/" class="btn-back">← Назад к расчёту</a>
+    <h2>Передача на телефон</h2>
+
+    <div id="placeholder">Нажмите «Начать передачу»</div>
+    <div id="qr-wrapper"></div>
+
+    <div id="label"></div>
+    <div id="progress"></div>
+
+    <div class="buttons">
+        <button class="btn-start" onclick="start()">Начать передачу</button>
+        <button class="btn-stop" onclick="stop()">Остановить</button>
+    </div>
+</div>
+
+<script>
+    let pieces = [];
+    let index = 0;
+    let timer = null;
+
+    function splitIntoChunks(str, size = 30) {
+        const chunks = [];
+        for (let i = 0; i < str.length; i += size) {
+            chunks.push(str.slice(i, i + size));
+        }
+        return chunks;
+    }
+
+    function loadData() {
+        return fetch('/api/data')
+            .then(r => r.json())
+            .then(data => {
+                pieces = [];
+                data.history.forEach(h => pieces.push(...splitIntoChunks(h, 30)));
+                data.log.forEach(l => pieces.push(...splitIntoChunks(l, 30)));
+                pieces.unshift("START|" + pieces.length);
+                pieces.push("END");
+            });
+    }
+
+    function renderQR(text) {
+        const wrapper = document.getElementById("qr-wrapper");
+        wrapper.innerHTML = "";
+
+        const qr = qrcode(0, 'L');
+        qr.addData(text);
+        qr.make();
+
+        const img = document.createElement("img");
+        img.src = qr.createDataURL(8, 8);
+        img.width = 360;
+        img.height = 360;
+        wrapper.appendChild(img);
+    }
+
+    function showPiece() {
+        if (pieces.length === 0) return;
+        if (index >= pieces.length) index = 0;
+
+        const piece = pieces[index];
+        let label = "";
+        let progress = "";
+
+        if (piece.startsWith("START")) {
+            label = "Начало";
+            progress = "Количество кусков: " + (pieces.length - 2);
+        } else if (piece === "END") {
+            label = "Конец";
+            progress = "После конца последовательность повторится";
+        } else {
+            const chunkNumber = index;
+            const total = pieces.length - 2;
+            label = "Кусок " + chunkNumber + " из " + total;
+        }
+
+        document.getElementById("label").textContent = label;
+        document.getElementById("progress").textContent = progress;
+
+        document.getElementById("placeholder").style.display = "none";
+        document.getElementById("qr-wrapper").style.display = "inline-block";
+        renderQR(piece);
+        index++;
+    }
+
+    function start() {
+        loadData().then(() => {
+            if (timer) clearInterval(timer);
+            index = 0;
+            showPiece();
+            timer = setInterval(showPiece, 2000);
+        });
+    }
+
+    function stop() {
+        if (timer) clearInterval(timer);
+        document.getElementById("label").textContent = "Остановлено";
+        document.getElementById("progress").textContent = "";
+        document.getElementById("qr-wrapper").style.display = "none";
+        document.getElementById("placeholder").style.display = "block";
+    }
+</script>
+
+</body>
+</html>
