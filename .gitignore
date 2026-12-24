@@ -16,15 +16,38 @@ target/
 *.jar
 *.war
 *.ear
-.mvn/
-mvnw
-mvnw.cmd
 !**/src/main/**/target/
 !**/src/test/**/target/
 
-# Логи и история (создаются программой)
+# Логи и история
 history.txt
 log.txt
 
-# Docker (если не хочешь коммитить образы/контейнеры)
-*.log
+# Xcode
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+build/
+.swiftpm/
+Package.resolved
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Xcode — не игнорировать сам проект
+!*.xcodeproj/project.pbxproj
