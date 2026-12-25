@@ -17,13 +17,7 @@
         .btn-start:hover { background: #45a049; }
         .btn-stop { background: #f44336; color: white; }
         .btn-stop:hover { background: #d32f2f; }
-        .btn-back {
-            display: inline-block;
-            margin-bottom: 16px;
-            color: #2196F3;
-            text-decoration: none;
-            font-size: 15px;
-        }
+        .btn-back { display: inline-block; margin-bottom: 16px; color: #2196F3; text-decoration: none; font-size: 15px; }
         .btn-back:hover { text-decoration: underline; }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
@@ -51,12 +45,11 @@
     let index = 0;
     let timer = null;
 
-    function splitIntoChunks(str, size = 30) {
-        const chunks = [];
-        for (let i = 0; i < str.length; i += size) {
-            chunks.push(str.slice(i, i + size));
-        }
-        return chunks;
+    function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let binary = '';
+        bytes.forEach(b => binary += String.fromCharCode(b));
+        return btoa(binary);
     }
 
     function loadData() {
@@ -64,8 +57,8 @@
             .then(r => r.json())
             .then(data => {
                 pieces = [];
-                data.history.forEach(h => pieces.push(...splitIntoChunks(h, 30)));
-                data.log.forEach(l => pieces.push(...splitIntoChunks(l, 30)));
+                data.history.forEach(h => pieces.push(h));
+                data.log.forEach(l => pieces.push(l));
                 pieces.unshift("START|" + pieces.length);
                 pieces.push("END");
             });
@@ -90,7 +83,7 @@
         if (pieces.length === 0) return;
         if (index >= pieces.length) index = 0;
 
-        const piece = pieces[index];
+        let piece = pieces[index];
         let label = "";
         let progress = "";
 
@@ -104,6 +97,7 @@
             const chunkNumber = index;
             const total = pieces.length - 2;
             label = "Кусок " + chunkNumber + " из " + total;
+            piece = chunkNumber + "|" + piece;
         }
 
         document.getElementById("label").textContent = label;
@@ -111,7 +105,9 @@
 
         document.getElementById("placeholder").style.display = "none";
         document.getElementById("qr-wrapper").style.display = "inline-block";
-        renderQR(piece);
+
+        const encoded = utf8ToBase64(piece);
+        renderQR(encoded);
         index++;
     }
 
