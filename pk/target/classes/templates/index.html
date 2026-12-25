@@ -5,7 +5,10 @@
     <title>Логистика «Контейнер»</title>
     <style>
         body { font-family: Arial, sans-serif; max-width: 500px; margin: 50px auto; padding: 20px; }
-        h2 { color: #333; }
+        .header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .header img { width: 56px; height: 56px; }
+        .header h2 { margin: 0; font-size: 22px; }
+        .header p { margin: 0; color: #555; font-size: 13px; }
         label { display: inline-block; width: 100px; font-weight: bold; }
         input { padding: 5px; margin: 5px 0; width: 200px; }
         .buttons { margin-top: 10px; }
@@ -25,7 +28,14 @@
 </head>
 <body>
 
-<h2>Хранение начислено</h2>
+<!-- Иконка и описание -->
+<div class="header">
+    <img src="/icon.png" alt="Логотип">
+    <div>
+        <h2>Логистика «Контейнер»</h2>
+        <p>Складу нужно начисление за хранение партии: сколько палет и сколько суток они стоят</p>
+    </div>
+</div>
 
 <form method="post" action="/calculate">
     <p>

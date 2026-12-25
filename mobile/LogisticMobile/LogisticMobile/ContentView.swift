@@ -19,12 +19,28 @@ struct ContentView: View {
     @State private var receiveStatus = ""
 
     let rate = 80
-    let version = "v0.2.3_dev"
+    let version = "v0.2.4_dev"
 
     var body: some View {
         NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
+
+                    // Иконка и описание
+                    HStack(spacing: 12) {
+                        Image("icon")
+                            .resizable()
+                            .frame(width: 44, height: 44)
+                            .cornerRadius(8)
+                        VStack(alignment: .leading) {
+                            Text("Логистика «Контейнер»").font(.headline)
+                            Text("Складу нужно начисление за хранение партии: сколько палет и сколько суток они стоят")
+                                .font(.caption)
+                                .foregroundColor(.gray)
+                        }
+                    }
+                    .padding(.bottom, 8)
+
                     Text("Хранение начислено").font(.title2).bold()
 
                     Text("Партия").font(.subheadline).bold()
@@ -94,10 +110,7 @@ struct ContentView: View {
         }
     }
 
-    // MARK: - Приём QR
-
     func handleScannedCode(_ code: String) {
-        // Декодируем Base64
         guard let data = Data(base64Encoded: code),
               let decoded = String(data: data, encoding: .utf8) else {
             receiveStatus = "Ошибка декодирования"
@@ -163,10 +176,8 @@ struct ContentView: View {
         history = newHistory
         logLines = newLog
         saveAll()
-        receiveStatus = "Приём завершён"
+        receiveStatus = "Приём закончен"
     }
-
-    // MARK: - Расчёт
 
     func calculate() {
         message = ""
@@ -215,8 +226,6 @@ struct ContentView: View {
         return f.string(from: Date())
     }
 
-    // MARK: - Файлы
-
     func documentsDirectory() -> URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     }
@@ -248,8 +257,6 @@ struct ContentView: View {
     }
 }
 
-// MARK: - Экран журнала
-
 struct LogView: View {
     let logText: String
     @Environment(\.dismiss) var dismiss
@@ -271,8 +278,6 @@ struct LogView: View {
         }
     }
 }
-
-// MARK: - Сканер QR
 
 struct QRScannerView: UIViewControllerRepresentable {
     var onCode: (String) -> Void
