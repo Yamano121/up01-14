@@ -5,7 +5,10 @@
     <title>Логистика «Контейнер»</title>
     <style>
         body { font-family: Arial, sans-serif; max-width: 500px; margin: 50px auto; padding: 20px; }
-        h2 { color: #333; }
+        .header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+        .header img { width: 56px; height: 56px; }
+        .header h2 { margin: 0; font-size: 22px; }
+        .header p { margin: 0; color: #555; font-size: 13px; }
         label { display: inline-block; width: 100px; font-weight: bold; }
         input { padding: 5px; margin: 5px 0; width: 200px; }
         .buttons { margin-top: 10px; }
@@ -14,6 +17,8 @@
         .btn-calc:hover { background-color: #45a049; }
         .btn-clear { background-color: #f44336; color: white; margin-top: 5px; }
         .btn-clear:hover { background-color: #d32f2f; }
+        .btn-transfer { display: inline-block; margin-top: 10px; padding: 8px 20px; background-color: #2196F3; color: white; text-decoration: none; }
+        .btn-transfer:hover { background-color: #1976D2; }
         .result { margin-top: 20px; padding: 15px; background-color: #e8f5e9; border-left: 4px solid #4CAF50; font-size: 18px; }
         .error { margin-top: 20px; padding: 15px; background-color: #ffebee; border-left: 4px solid #f44336; font-size: 18px; color: #b71c1c; }
         .history { margin-top: 20px; padding: 15px; background-color: #f5f5f5; border-left: 4px solid #999; }
@@ -23,7 +28,14 @@
 </head>
 <body>
 
-<h2>Хранение начислено</h2>
+<!-- Иконка и описание -->
+<div class="header">
+    <img src="/icon.png" alt="Логотип">
+    <div>
+        <h2>Логистика «Контейнер»</h2>
+        <p>Складу нужно начисление за хранение партии: сколько палет и сколько суток они стоят</p>
+    </div>
+</div>
 
 <form method="post" action="/calculate">
     <p>
@@ -50,6 +62,8 @@
 <form method="post" action="/clearHistory">
     <button type="submit" class="btn-clear">Очистить</button>
 </form>
+
+<a href="/transfer" class="btn-transfer">Передать на телефон</a>
 
 <div th:if="${result != null}" class="result">
     <strong th:text="${result}"></strong>

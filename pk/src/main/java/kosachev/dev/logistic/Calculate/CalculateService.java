@@ -78,6 +78,23 @@ public class CalculateService {
         writeLog("[INFO] " + time + " История очищена");
     }
 
+    public static List<String> getLogLines() {
+        List<String> lines = new ArrayList<>();
+        File file = new File(LOG_FILE);
+        if (file.exists()) {
+            try (BufferedReader br = new BufferedReader(
+                    new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    if (!line.trim().isEmpty()) lines.add(line);
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+        return lines;
+    }
+
     private static void loadHistory() {
         File file = new File(HISTORY_FILE);
         if (file.exists()) {
